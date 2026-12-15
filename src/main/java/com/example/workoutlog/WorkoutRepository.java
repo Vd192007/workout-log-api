@@ -66,6 +66,19 @@ public class WorkoutRepository {
         String sql = "DELETE FROM public.workouts WHERE id = ?";
         return jdbcTemplate.update(sql, id);
     }
+    public List<Workout> findBySport(String sport){
+        String sql = "SELECT id, sport, coach, notes, duration_minutes, workout_date FROM public.workouts WHERE sport = ?";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            return new Workout(
+                    rs.getLong("id"),
+                    rs.getString("sport"),
+                    rs.getString("coach"),
+                    rs.getString("notes"),
+                    rs.getInt("duration_minutes"),
+                    rs.getObject("workout_date", LocalDate.class)
+            );
+        }, sport);
+    }
 
 
 }

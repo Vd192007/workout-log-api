@@ -14,10 +14,14 @@ public class WorkoutController {
         this.workoutRepository = workoutRepository;
     }
     @GetMapping("/workouts")
-    public List<Workout> getWorkouts(){
-        return workoutRepository.findAll();
-
+    public List<Workout> getWorkouts(
+            @RequestParam(name = "sport", required = false) String sport
+    ) {
+        if(sport == null){
+            return workoutRepository.findAll();}
+        return workoutRepository.findBySport(sport);
     }
+
     @GetMapping("/workouts/{id}")
     public Workout getWorkoutById(@PathVariable("id") long id) {
         return workoutRepository.findById(id)
@@ -67,6 +71,9 @@ public class WorkoutController {
                     HttpStatus.BAD_REQUEST, "Duration must be greater than zero"
             );
         }
+
     }
+
+
 
 }
