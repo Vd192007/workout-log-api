@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 class WorkoutControllerTest {
 
     @Test
@@ -24,6 +25,20 @@ class WorkoutControllerTest {
         mvc.perform(post("/workouts")
                         .contentType("application/json")
                         .content("{\"sport\":\"Running\",\"durationMinutes\":0,\"date\":\"2026-12-13\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(repository);
+    }
+    @Test
+    void rejectsReversedDateRange() throws Exception {
+        WorkoutRepository repository = mock(WorkoutRepository.class);
+        MockMvc mvc = MockMvcBuilders
+                .standaloneSetup(new WorkoutController(repository))
+                .build();
+
+        mvc.perform(get("/workouts")
+                        .param("from", "2026-12-14")
+                        .param("to", "2026-12-13"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(repository);
@@ -53,6 +68,6 @@ class WorkoutControllerTest {
         mvc.perform(get("/workouts").param("sport", "Running"))
                 .andExpect(status().isOk());
 
-        verify(repository).findBySport("Running");
+        verify(repository).findByFilters("Running", null, null);
     }
 }

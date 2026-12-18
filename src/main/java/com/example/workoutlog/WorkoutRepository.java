@@ -79,6 +79,43 @@ public class WorkoutRepository {
             );
         }, sport);
     }
+    public List<Workout> findByFilters(String sport, LocalDate from, LocalDate to) {
+        String sql = "SELECT id, sport, coach, notes, duration_minutes, workout_date FROM public.workouts";
+        List<Object> params = new ArrayList<>();
+
+        if (sport != null) {
+            sql += " WHERE sport = ?";
+            params.add(sport);
+        }
+
+        if (from != null) {
+            if(sport != null) {
+                sql += " And workout_date >= ?";
+                params.add(from);
+            }else{
+                sql += " Where workout_date >= ?";
+                params.add(from);
+            }
+        }
+        if (to != null) {
+            if (from != null || sport != null) {
+                sql += " AND workout_date <= ?";
+            } else {
+                sql += " WHERE workout_date <= ?";
+            }
+            params.add(to);
+        }
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            return new Workout(
+                    rs.getLong("id"),
+                    rs.getString("sport"),
+                    rs.getString("coach"),
+                    rs.getString("notes"),
+                    rs.getInt("duration_minutes"),
+                    rs.getObject("workout_date", LocalDate.class)
+            );
+        }, params.toArray());
+    }
 
 
 }

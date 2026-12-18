@@ -15,11 +15,18 @@ public class WorkoutController {
     }
     @GetMapping("/workouts")
     public List<Workout> getWorkouts(
-            @RequestParam(name = "sport", required = false) String sport
+            @RequestParam(name = "sport", required = false) String sport,
+            @RequestParam(name = "from", required = false) LocalDate from,
+            @RequestParam(name = "to", required = false) LocalDate to
     ) {
-        if(sport == null){
-            return workoutRepository.findAll();}
-        return workoutRepository.findBySport(sport);
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "from must be on or before to"
+            );
+        }
+
+        return workoutRepository.findByFilters(sport, from, to);
     }
 
     @GetMapping("/workouts/{id}")
